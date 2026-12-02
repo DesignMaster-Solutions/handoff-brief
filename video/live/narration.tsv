@@ -1,0 +1,7 @@
+0	Handoff Brief is a Forge app for Jira. When someone goes on leave, the manager picks the person, and the app asks the Teamwork Graph what that person owns.
+17	Priya Nair, of the Finance Operations team, is going on leave. Five open work items, three Confluence pages and one team. Each row has a suggested new owner, with the graph evidence: who commented, who reported it, who is on the same team.
+40	Her Confluence pages are listed too, flagged when she is the only author. Goals could not be read on this site, and the brief says so instead of hiding it.
+58	The manager approves a suggestion. The work item is reassigned in Jira right away, and the row shows the new owner.
+68	The same brief is available in Rovo. I switch the agent to Handoff Brief and ask it to prepare the handoff for Priya Nair.
+112	The agent calls the app's prepare handoff action, which runs the same Teamwork Graph reads as the page.
+143	Same facts in the answer. Four open work items now, because one was just reassigned, each with risk, suggested owner and evidence. Every read runs with the user's own permissions.

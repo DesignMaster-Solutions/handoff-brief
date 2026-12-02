@@ -1,0 +1,7 @@
+Handoff Brief (Codegeist 2026) running live in Jira Cloud: screen recording of the Forge app on our demo site, no mockups.
+
+0:03 Apps, Handoff Brief: pick Priya Nair, who is going on leave. The app reads the Teamwork Graph: open work items, Confluence pages, teams, and a suggested new owner per item with the graph evidence.
+1:01 The manager approves a suggestion and the work item is reassigned in Jira.
+1:11 Rovo with the Handoff Brief agent: Prepare the handoff for Priya Nair, answered from the same Teamwork Graph reads.
+
+Code: https://github.com/DesignMaster-Solutions/handoff-brief

@@ -22,7 +22,13 @@ https://devpost.com/software/handoff-brief (Codegeist 2026, Apps for Business Te
 
 ## Demo video
 
-https://youtu.be/CxrLldAqXUE (2:48): Priya Nair, of a Finance Operations team, is going on leave. The brief, the approval
+[Handoff Brief running live in Jira, 2:56](https://youtu.be/29UZRuHsuu0), recorded December 2, 2026: screen
+recording of the installed Forge app on `dms-release-gate.atlassian.net`. The brief for Priya Nair, the Approve that
+reassigns a work item in Jira, then the Handoff Brief Rovo agent answering from the same Teamwork Graph reads
+(file: `video/live/demo-live.mp4`; recording `video/live/raw.mp4`, cut `video/live/cut.mp4`, narration
+`video/live/narration.txt`). The Goals read shows the site's Teamwork Graph error on screen, as the app reports it.
+
+Earlier walkthrough, https://youtu.be/CxrLldAqXUE (2:48): Priya Nair, of a Finance Operations team, is going on leave. The brief, the approval
 that reassigns OPS-1 to Leo Martins, the handoff page in Confluence and the Rovo agent, all on the demo site
 `dms-release-gate.atlassian.net`. Narration is a synthesized voice.
 

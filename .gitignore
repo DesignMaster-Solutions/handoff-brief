@@ -3,3 +3,5 @@ node_modules/
 *.log
 video/s[0-9]*.*
 video/list.txt
+video/**/*.frames/
+video/**/*.stop

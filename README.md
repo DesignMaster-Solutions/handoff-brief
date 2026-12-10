@@ -32,6 +32,29 @@ Earlier walkthrough, https://youtu.be/CxrLldAqXUE (2:48): Priya Nair, of a Finan
 that reassigns OPS-1 to Leo Martins, the handoff page in Confluence and the Rovo agent, all on the demo site
 `dms-release-gate.atlassian.net`. Narration is a synthesized voice.
 
+## Checked against a year of real handoffs
+
+The suggested owner is the part a manager has to trust, so I replayed the rule on handoffs that really happened.
+`scripts/public-jira-backtest.mjs` reads the public Apache Jira (read-only REST, five projects: Kafka, Cassandra,
+Solr, Hive, Spark) and finds every time an open issue was reassigned from one person to another between December
+2025 and December 2026. For each one it rebuilds what Handoff Brief would have seen at that moment (the reporter and
+only the comments written before the reassignment, the old assignee as the person leaving), runs the production
+`buildBrief`, and checks whether the suggested owner is the person who actually took the work.
+
+- **297 real handoffs.** When the person who took over had left any trace on the item before (114 cases), the brief
+  suggested exactly that person **68 times (60%)**.
+- Over all 297, the suggestion matched 68 times; "give it back to the reporter", the default a manager uses without
+  the graph, matched 41.
+- **92 items had nobody but the leaver on them**: the brief marks those high risk with "nobody found: pick one"
+  instead of guessing.
+- 183 takers had never touched the item before (mostly a contributor picking up an issue). No item-level evidence
+  can predict them; in the app, Teamwork Graph team membership is the signal for that case, and Apache Jira has no
+  teams, so this replay gives that evidence no points.
+
+Limits: an open-source tracker, not a business team; the first 500 issues per project with a reassignment in the
+year; reassignment is used as "who took over", whether it was a leave or a re-plan. Per-case results with the issue
+key, the leaver, the taker and the evidence: `docs/public-jira-backtest.json`. Run: `node scripts/public-jira-backtest.mjs`.
+
 ## How the Teamwork Graph API is used
 
 All reads run inside Forge as the user who opens the app (`api.asUser().requestTeamworkGraph`), so every row is

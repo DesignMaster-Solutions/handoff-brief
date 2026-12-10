@@ -43,6 +43,10 @@ not cover had to be registered as persisted queries. The org permission check of
 and passes on the next call, so the client retries only that error. A Jira page cannot reach Confluence with the
 user's token, so the handoff page is written by the app, with granular Confluence scopes.
 
+## Checked against a year of real handoffs
+
+I replayed the successor rule on 297 real reassignments of open issues in the public Apache Jira (Kafka, Cassandra, Solr, Hive, Spark, Dec 2025 to Dec 2026), giving it only what existed before each handoff. When the person who took over had touched the item before (114 cases), Handoff Brief suggested exactly that person 68 times (60%); over all 297 it matched 68 times, against 41 for "give it back to the reporter". 92 items had nobody but the leaver on them and the brief flags them high risk instead of guessing. Limits: an open-source tracker, not a business team, and no Teamwork Graph teams there, so team evidence scored nothing. Script and per-case results are in the repository.
+
 ## What's next
 
 Reassign pages too (Confluence page owner), include Loom videos and pull requests the person created (the graph

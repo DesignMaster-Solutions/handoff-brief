@@ -10,7 +10,10 @@ export const QUERY_KEYS = {
 const USER = '... on AtlassianUser { accountId name }';
 const ITEM = `... on JiraWorkItem { id key summary dueAt webUrl status { name statusCategory { key } } reporter { ${USER} } }`;
 const PAGE = '... on ConfluencePage { id title webUrl lastUpdatedAt }';
-const PAGE_LIMIT = 4; // shortcut: 4 pages x 25 rows per traversal; raise for people with more than 100 open items
+// shortcut: 4 pages x 25 rows per traversal (the comments read asks for every open item in one aliased query);
+// past that the brief says it is cut, never a silently shorter list. Raise with a chunked perObject when someone hits it.
+const PAGE_LIMIT = 4;
+const ROW_CAP = PAGE_LIMIT * 25;
 
 export const userAri = (accountId) => `ari:cloud:identity::user/${accountId}`;
 const toUser = (u) => (u?.accountId ? { accountId: u.accountId, name: u.name ?? u.accountId } : null);
@@ -63,7 +66,8 @@ export function createGraphClient(request) {
         { ...variables, after });
       const conn = data[field];
       out.push(...(conn?.edges ?? []).map((e) => e.node).filter(Boolean));
-      if (!conn?.pageInfo?.hasNextPage) break;
+      out.more = Boolean(conn?.pageInfo?.hasNextPage);
+      if (!out.more) break;
       after = conn.pageInfo.endCursor;
     }
     return out;
@@ -77,7 +81,8 @@ export function createGraphClient(request) {
         edges { node { columns { key value { __typename ... on CypherQueryResultNode { id data { __typename ${USER} ... on AtlassianTeam { id displayName } ${PAGE} } } } } } }
         pageInfo { hasNextPage endCursor } } }`, { k: queryKey, p: queryParams, after });
       out.push(...rows(data.customQuery));
-      if (!data.customQuery?.pageInfo?.hasNextPage) break;
+      out.more = Boolean(data.customQuery?.pageInfo?.hasNextPage);
+      if (!out.more) break;
       after = data.customQuery.pageInfo.endCursor;
     }
     return out;
@@ -108,6 +113,11 @@ export function createGraphClient(request) {
         optional('Goals and projects', paged('handoffGoals', 'atlassianUserGoalsAndProjects', { decl: '$u: ID!', call: 'userId: $u, roles: [OWNS, CONTRIBUTES]' },
           '... on AtlassianGoal { id name url } ... on AtlassianProject { id name url }', u)),
       ]);
+
+      const cut = { 'Assigned work': assigned, 'Pages they created': content, Teams: teamRows, 'Pages they own': ownedRows, 'Goals and projects': goals };
+      for (const [label, list] of Object.entries(cut)) {
+        if (list.more) warnings.push(`${label}: more than ${ROW_CAP} found, only the first ${ROW_CAP} are in this brief`);
+      }
 
       const workItems = assigned.filter((n) => n.__typename === 'JiraWorkItem').map(toItem);
       const open = workItems.filter((i) => i.status.statusCategory !== 'DONE');

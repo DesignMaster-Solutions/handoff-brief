@@ -98,3 +98,11 @@ test('risk wording counts calendar days: due today, 1 day (singular), overdue on
   assert.deepEqual(byKey['D-1'].reasons, ['due in 1 day']);
   assert.deepEqual(byKey['D-2'].reasons, ['overdue 1 day']);
 });
+
+// The Confluence page is the record the team keeps: what the app could not read has to be on it too.
+test('handoff page carries the read warnings, escaped, and says nothing when there are none', () => {
+  const warned = handoffPageBody(buildBrief({ ...graph, warnings: ['Teams: <403> denied'] }, NOW), NOW);
+  assert.match(warned, /Incomplete brief/);
+  assert.match(warned, /Teams: &lt;403&gt; denied/);
+  assert.doesNotMatch(handoffPageBody(buildBrief(graph, NOW), NOW), /Incomplete brief/);
+});

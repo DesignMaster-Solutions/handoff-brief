@@ -123,7 +123,9 @@ On a site where you are the only user, pick yourself: the brief lists your open 
 says "nobody found", because the graph has nobody else next to those items. To see a suggestion, invite one colleague
 and have them comment on one of your work items; once the Teamwork Graph has the comment, the brief suggests them
 ("commented 1x"). If your site has no teams or goals, or the graph refuses one of the reads, the brief says which
-part could not be read and still lists the work and the pages.
+part could not be read and still lists the work and the pages. The read stops at 100 rows per traversal (open work,
+pages, teams, goals); someone with more gets the first 100 and a line saying the brief is cut, never a shorter list
+that looks complete. The same lines open the Confluence page, so the record the team keeps says what is missing.
 
 Demo data: `scripts/seed-demo.mjs` creates the Finance Operations project (OPS), the work items and the pages used in
 the video, in three phases (admin, the person leaving, a teammate), each with its own API token.

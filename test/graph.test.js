@@ -66,3 +66,22 @@ test('an optional section that fails becomes a warning and the brief keeps the w
   assert.deepEqual([g.teams, g.goals], [[], []]);
   assert.deepEqual(g.warnings.map((w) => w.split(':')[0]).sort(), ['Goals and projects', 'Pages they own', 'Teams']);
 });
+
+test('more open work than the read cap is a warning, never a silently shorter brief', async () => {
+  let page = 0;
+  const request = async (query, variables) => {
+    if (query.includes('atlassianUserAssignedJiraWorkItems')) {
+      page += 1;
+      const n = page;
+      return { data: { atlassianUserAssignedJiraWorkItems: { edges: [{ node: { __typename: 'JiraWorkItem', id: `i${n}`, key: `OPS-${n}`,
+        status: { name: 'To Do', statusCategory: { key: 'new' } } } }], pageInfo: { hasNextPage: true, endCursor: `c${n}` } } } };
+    }
+    if (query.includes('jiraWorkItemComments')) return { data: {} };
+    if (query.includes('customQuery')) return { data: { customQuery: { edges: [], pageInfo: { hasNextPage: false } } } };
+    const field = query.match(/\{ (\w+)\(/)[1];
+    return { data: { [field]: { edges: [], pageInfo: { hasNextPage: false } } } };
+  };
+  const g = await createGraphClient(request).personGraph({ accountId: 'p', name: 'Priya' });
+  assert.ok(g.workItems.length > 0);
+  assert.ok(g.warnings.some((w) => /^Assigned work: /.test(w) && /more than/.test(w)), `warnings: ${JSON.stringify(g.warnings)}`);
+});

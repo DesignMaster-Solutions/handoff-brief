@@ -107,6 +107,7 @@ export function handoffPageBody(brief, now = new Date()) {
     + `<td>${esc(p.risk)}${p.reasons.length ? `: ${esc(p.reasons.join(', '))}` : ''}</td><td>${owner(p.suggested)}</td></tr>`).join('');
   return [
     `<p>Handoff brief for <strong>${esc(brief.person.name)}</strong>, prepared ${now.toISOString().slice(0, 10)} by Handoff Brief from the Teamwork Graph.</p>`,
+    ...(brief.warnings?.length ? [`<p><strong>Incomplete brief:</strong> ${brief.warnings.map(esc).join('; ')}</p>`] : []),
     `<p>${s.openWork} open work items, ${s.pages} pages, ${s.highRisk} at high risk (${plural(s.highRiskWork, "work item")}, ${plural(s.highRisk - s.highRiskWork, "page")}), ${s.withoutSuccessor} without a suggested owner.</p>`,
     '<h2>Open work</h2>',
     `<table><tbody><tr><th>Work item</th><th>Status</th><th>Risk</th><th>Suggested owner (evidence)</th></tr>${work}</tbody></table>`,

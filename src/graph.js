@@ -54,7 +54,8 @@ export function createGraphClient(request) {
         console.warn(`Teamwork Graph ${name}: transient permission error, retry ${attempt}`);
         continue;
       }
-      throw new Error(`Teamwork Graph ${name}: ${message}`);
+      console.error(`Teamwork Graph ${name}: ${message}`);
+      throw new Error(`Teamwork Graph ${name}: ${errors[0].message}`); // the rest only echoes the first through the schema
     }
   }
 

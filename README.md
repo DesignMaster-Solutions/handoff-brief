@@ -21,6 +21,12 @@ publish the page after the user confirms.
 cannot be read. Items with 25 or more recent comments are named, since only the first 25 feed the suggested owner.
 Both cases are in `test/user-day.test.js` and failed before the fix.
 
+**One failed read no longer costs the brief (December 19):** the Teamwork Graph preview started answering
+`atlassianUserContent` and `atlassianUserGoalsAndProjects` with "not implemented yet" on our demo site, and the page
+showed only that error. Now only the assigned work is required. Any other read that fails becomes a warning, pages
+still come from the ownership traversal, and an item whose comments or co-authors were not read is never labeled
+"only the leaver" (`test/read-failures.test.js`; live result in `docs/brief-with-failed-reads.png`).
+
 ## Devpost
 
 https://devpost.com/software/handoff-brief (Codegeist 2026, Apps for Business Teams, bonus Best apps with Teamwork Graph integration).

@@ -16,6 +16,11 @@ person owns and touches, and turns it into a handoff the manager can act on in m
 The same brief is available in Rovo: the **Handoff Brief** agent answers "Prepare the handoff for Priya Nair" and can
 publish the page after the user confirms.
 
+**December 19 fix:** work due today was listed as overdue (high risk) for a manager in São Paulo at 21:30, because
+"today" was the UTC date. It is now the calendar day of the Jira user asking, and the brief says so if that time zone
+cannot be read. Items with 25 or more recent comments are named, since only the first 25 feed the suggested owner.
+Both cases are in `test/user-day.test.js` and failed before the fix.
+
 ## Devpost
 
 https://devpost.com/software/handoff-brief (Codegeist 2026, Apps for Business Teams, bonus Best apps with Teamwork Graph integration).

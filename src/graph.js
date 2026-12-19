@@ -125,6 +125,9 @@ export function createGraphClient(request) {
         `... on JiraWorkItemComment { author { ${USER} } }`);
       const comments = Object.fromEntries(Object.entries(commentsRaw).map(([id, list]) => [id, list.map((c) => ({ author: toUser(c.author) }))]));
 
+      const full = open.filter((i) => commentsRaw[i.id].length >= 25).map((i) => i.key);
+      if (full.length) warnings.push(`Comments: only the first 25 were read on ${full.join(', ')}, so the suggested owner there may miss someone`);
+
       // Pages: created (curated) plus owned (persisted), with co-authors from the owned traversal or the curated field.
       const pages = new Map();
       for (const n of content.filter((x) => x.__typename === 'ConfluencePage')) pages.set(n.id, { ...n, contributors: [] });

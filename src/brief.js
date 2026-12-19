@@ -5,10 +5,10 @@ const DAY = 86_400_000;
 const RANK = { high: 0, medium: 1, low: 2 };
 
 const isDone = (item) => (item.status?.statusCategory ?? '').toUpperCase() === 'DONE';
-// Calendar days between two UTC dates: rounding hours called work due today "overdue 1 days" every afternoon.
-// shortcut: UTC dates, use the site timezone if teams far from UTC report a day of drift
+// Calendar days, not hours: rounding hours called work due today "overdue 1 days" every afternoon.
+// "Today" is the calendar day of the person asking; a due date has no hour and stays on its own date.
 const utcDay = (d) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-const days = (from, to) => Math.round((utcDay(to) - utcDay(from)) / DAY);
+const localDay = (d, timeZone) => Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d));
 const plural = (n, one = "day") => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 // Candidates for one object: who already works next to it, with the evidence. The leaver is never a candidate.
@@ -29,7 +29,7 @@ function teamEvidence(graph) {
   return graph.teams.flatMap((t) => t.members.map((user) => ({ user, points: 1, why: `same team: ${t.displayName}` })));
 }
 
-function workItemEntry(graph, item, now, teammates) {
+function workItemEntry(graph, item, today, teammates) {
   const leaverId = graph.person.accountId;
   const comments = graph.comments[item.id] ?? [];
   const counts = new Map();
@@ -44,7 +44,7 @@ function workItemEntry(graph, item, now, teammates) {
 
   const reasons = [];
   if (item.dueAt) {
-    const d = days(now, new Date(item.dueAt));
+    const d = Math.round((utcDay(new Date(item.dueAt)) - today) / DAY);
     if (d < 0) reasons.push(`overdue ${plural(-d)}`);
     else if (d <= 7) reasons.push(d === 0 ? "due today" : `due in ${plural(d)}`);
   }
@@ -71,9 +71,10 @@ function pageEntry(graph, page, teammates) {
 
 const byRisk = (a, b) => RANK[a.risk] - RANK[b.risk];
 
-export function buildBrief(graph, now = new Date()) {
+export function buildBrief(graph, now = new Date(), timeZone = 'UTC') {
+  const today = localDay(now, timeZone);
   const teammates = teamEvidence(graph);
-  const workItems = graph.workItems.filter((i) => !isDone(i)).map((i) => workItemEntry(graph, i, now, teammates)).sort(byRisk);
+  const workItems = graph.workItems.filter((i) => !isDone(i)).map((i) => workItemEntry(graph, i, today, teammates)).sort(byRisk);
   const pages = graph.pages.map((p) => pageEntry(graph, p, teammates)).sort(byRisk);
   const all = [...workItems, ...pages];
   return {

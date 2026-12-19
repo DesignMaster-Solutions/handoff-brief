@@ -39,8 +39,22 @@ export async function resolvePerson(person) {
   return { accountId: people[0].accountId, name: people[0].displayName };
 }
 
+// "Overdue" is judged on the calendar day of whoever asks. An unreadable profile falls back to UTC and says so.
+async function userTimeZone() {
+  try {
+    const { timeZone } = await product('jira', route`/rest/api/3/myself`);
+    if (!timeZone) throw new Error('the Jira profile has no time zone');
+    new Intl.DateTimeFormat('en-CA', { timeZone });
+    return { timeZone };
+  } catch (e) {
+    return { timeZone: 'UTC', warning: `Due dates: judged in UTC, your time zone could not be read (${e.message})` };
+  }
+}
+
 async function brief(person) {
-  return buildBrief(await graph.personGraph(await resolvePerson(person)));
+  const [g, zone] = await Promise.all([resolvePerson(person).then((p) => graph.personGraph(p)), userTimeZone()]);
+  if (zone.warning) g.warnings.push(zone.warning);
+  return buildBrief(g, new Date(), zone.timeZone);
 }
 
 export async function prepareHandoff(payload) {

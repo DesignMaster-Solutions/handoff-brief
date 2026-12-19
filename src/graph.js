@@ -101,13 +101,13 @@ export function createGraphClient(request) {
     async personGraph(person) {
       const u = { u: userAri(person.accountId) };
       const user = { decl: '$u: ID!', call: 'userId: $u' };
-      // Teams, owned pages and goals only add evidence: a site without them (or without persisted-query access)
-      // still gets the brief of the work and pages, with a warning, instead of no brief at all.
+      // Only the assigned work is required. Every other read adds evidence: when the preview API refuses one,
+      // the brief still comes, with a warning, and never claims what it could not check.
       const warnings = [];
-      const optional = (label, read) => read.catch((e) => { warnings.push(`${label}: ${e.message}`); return []; });
+      const optional = (label, read, fallback = []) => read.catch((e) => { warnings.push(`${label}: ${e.message}`); return fallback; });
       const [assigned, content, teamRows, ownedRows, goals] = await Promise.all([
         paged('handoffAssignedWork', 'atlassianUserAssignedJiraWorkItems', user, ITEM, u),
-        paged('handoffCreatedContent', 'atlassianUserContent', { decl: '$u: ID!', call: 'userId: $u, roles: [CREATED], since: "P365D"' }, PAGE, u),
+        optional('Pages they created', paged('handoffCreatedContent', 'atlassianUserContent', { decl: '$u: ID!', call: 'userId: $u, roles: [CREATED], since: "P365D"' }, PAGE, u)),
         optional('Teams', custom('handoffTeammates', QUERY_KEYS.teammates, { userId: u.u })),
         optional('Pages they own', custom('handoffOwnedPages', QUERY_KEYS.ownedPagesCoauthors, { userId: u.u })),
         optional('Goals and projects', paged('handoffGoals', 'atlassianUserGoalsAndProjects', { decl: '$u: ID!', call: 'userId: $u, roles: [OWNS, CONTRIBUTES]' },
@@ -121,11 +121,11 @@ export function createGraphClient(request) {
 
       const workItems = assigned.filter((n) => n.__typename === 'JiraWorkItem').map(toItem);
       const open = workItems.filter((i) => i.status.statusCategory !== 'DONE');
-      const commentsRaw = await perObject('handoffComments', 'jiraWorkItemComments', open.map((i) => i.id), ', since: "P180D"',
-        `... on JiraWorkItemComment { author { ${USER} } }`);
-      const comments = Object.fromEntries(Object.entries(commentsRaw).map(([id, list]) => [id, list.map((c) => ({ author: toUser(c.author) }))]));
+      const commentsRaw = await optional('Comments', perObject('handoffComments', 'jiraWorkItemComments', open.map((i) => i.id), ', since: "P180D"',
+        `... on JiraWorkItemComment { author { ${USER} } }`), null);
+      const comments = commentsRaw && Object.fromEntries(Object.entries(commentsRaw).map(([id, list]) => [id, list.map((c) => ({ author: toUser(c.author) }))]));
 
-      const full = open.filter((i) => commentsRaw[i.id].length >= 25).map((i) => i.key);
+      const full = open.filter((i) => commentsRaw?.[i.id].length >= 25).map((i) => i.key);
       if (full.length) warnings.push(`Comments: only the first 25 were read on ${full.join(', ')}, so the suggested owner there may miss someone`);
 
       // Pages: created (curated) plus owned (persisted), with co-authors from the owned traversal or the curated field.
@@ -140,8 +140,8 @@ export function createGraphClient(request) {
         pages.set(p.id, page);
       }
       const missing = [...pages.values()].filter((p) => !p.fromOwned).map((p) => p.id);
-      const contributors = await perObject('handoffPageContributors', 'confluencePageContributors', missing, '', USER);
-      for (const [id, list] of Object.entries(contributors)) pages.get(id).contributors = list.map(toUser).filter(Boolean);
+      const contributors = await optional('Page co-authors', perObject('handoffPageContributors', 'confluencePageContributors', missing, '', USER), null);
+      for (const id of missing) pages.get(id).contributors = contributors && contributors[id].map(toUser).filter(Boolean);
 
       return {
         person,

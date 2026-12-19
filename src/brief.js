@@ -31,7 +31,7 @@ function teamEvidence(graph) {
 
 function workItemEntry(graph, item, today, teammates) {
   const leaverId = graph.person.accountId;
-  const comments = graph.comments[item.id] ?? [];
+  const comments = graph.comments?.[item.id] ?? []; // null comments: the read failed
   const counts = new Map();
   for (const c of comments) {
     if (!c.author?.accountId || c.author.accountId === leaverId) continue;
@@ -48,7 +48,8 @@ function workItemEntry(graph, item, today, teammates) {
     if (d < 0) reasons.push(`overdue ${plural(-d)}`);
     else if (d <= 7) reasons.push(d === 0 ? "due today" : `due in ${plural(d)}`);
   }
-  if (direct.length === 0) reasons.push('only the leaver works on it');
+  if (!graph.comments) reasons.push('comments could not be read');
+  else if (direct.length === 0) reasons.push('only the leaver works on it');
   const risk = reasons.some((r) => r.startsWith('overdue') || r.startsWith('only')) ? 'high' : reasons.length ? 'medium' : 'low';
 
   return {
@@ -61,10 +62,11 @@ function workItemEntry(graph, item, today, teammates) {
 function pageEntry(graph, page, teammates) {
   const leaverId = graph.person.accountId;
   const coauthors = (page.contributors ?? []).filter((u) => u.accountId !== leaverId);
-  const reasons = coauthors.length ? [] : ['only the leaver wrote it'];
+  const unread = page.contributors === null;
+  const reasons = coauthors.length ? [] : [unread ? 'co-authors could not be read' : 'only the leaver wrote it'];
   return {
     id: page.id, title: page.title, webUrl: page.webUrl ?? null, lastUpdatedAt: page.lastUpdatedAt ?? null,
-    risk: coauthors.length ? 'low' : 'high', reasons,
+    risk: coauthors.length ? 'low' : unread ? 'medium' : 'high', reasons,
     suggested: pickSuccessor(leaverId, [...coauthors.map((user) => ({ user, points: 3, why: 'co-wrote the page' })), ...teammates]),
   };
 }
